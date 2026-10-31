@@ -1,5 +1,8 @@
 window.addEventListener("load", () => {
   const canvas = document.getElementById("renderCanvas");
+  const touchDevice = window.matchMedia("(pointer: coarse)").matches ||
+    (navigator.maxTouchPoints > 0 && window.innerWidth <= 900);
+  if (touchDevice) document.body.classList.add("touch-device");
   const engine = new BABYLON.Engine(canvas, true, { stencil: true, antialias: true });
   const scene = new BABYLON.Scene(engine);
   scene.clearColor = new BABYLON.Color4(0.035, 0.055, 0.07, 1);
@@ -14,6 +17,7 @@ window.addEventListener("load", () => {
   camera.inertia = 0.12;
   camera.angularSensibility = 2500;
   camera.attachControl(canvas, true);
+  if (touchDevice) camera.inputs.removeByType("FreeCameraTouchInput");
 
   const ambient = new BABYLON.HemisphericLight("arena-ambient", new BABYLON.Vector3(0, 1, 0), scene);
   ambient.intensity = 0.48;
@@ -125,6 +129,8 @@ window.addEventListener("load", () => {
   const socket = io();
   const overlay = document.getElementById("startOverlay");
   const startButton = document.getElementById("startButton");
+  const touchControls = document.getElementById("touchControls");
+  const moveStick = document.getElementById("moveStick");
   const respawnNotice = document.getElementById("respawnNotice");
   const connectionDot = document.getElementById("connectionDot");
   const connectionText = document.getElementById("connectionText");
@@ -136,6 +142,12 @@ window.addEventListener("load", () => {
   let isDead = false;
   let isReloading = false;
   let mouseAimFallback = false;
+  let touchPlaying = false;
+  let touchMoveX = 0;
+  let touchMoveY = 0;
+  let aimPointerId = null;
+  let aimLastX = 0;
+  let aimLastY = 0;
   let lastShotAt = 0;
   let lastPositionAt = 0;
   let lastSentX = 0;
@@ -205,6 +217,9 @@ window.addEventListener("load", () => {
     document.getElementById("ammoValue").textContent = String(amount);
   };
 
+  const isPlaying = () => document.pointerLockElement === canvas || mouseAimFallback || (touchDevice && touchPlaying);
+  const updateTouchControls = () => touchControls.classList.toggle("active", touchDevice && touchPlaying && !isDead);
+
   const beginReload = () => {
     if (isDead || isReloading || localAmmo === 12 || !socket.connected) return;
     isReloading = true;
@@ -241,7 +256,7 @@ window.addEventListener("load", () => {
   };
 
   const fire = () => {
-    if ((document.pointerLockElement !== canvas && !mouseAimFallback) || isDead || isReloading) return;
+    if (!isPlaying() || isDead || isReloading) return;
     if (localAmmo <= 0) {
       beginReload();
       return;
@@ -256,6 +271,12 @@ window.addEventListener("load", () => {
 
   const requestPointerLock = () => {
     if (isDead) return;
+    if (touchDevice) {
+      touchPlaying = true;
+      overlay.classList.add("hidden");
+      updateTouchControls();
+      return;
+    }
     if (!canvas.requestPointerLock) {
       mouseAimFallback = true;
       overlay.classList.add("hidden");
@@ -285,6 +306,7 @@ window.addEventListener("load", () => {
     const locked = document.pointerLockElement === canvas;
     if (locked) mouseAimFallback = false;
     overlay.classList.toggle("hidden", locked || mouseAimFallback);
+    updateTouchControls();
     if (isDead) {
       overlay.classList.remove("hidden");
       startButton.disabled = true;
@@ -298,6 +320,109 @@ window.addEventListener("load", () => {
     if (isDead) return;
     mouseAimFallback = true;
     overlay.classList.add("hidden");
+  });
+
+  const resetMoveStick = () => {
+    touchMoveX = 0;
+    touchMoveY = 0;
+    moveStick.style.setProperty("--stick-x", "0px");
+    moveStick.style.setProperty("--stick-y", "0px");
+  };
+  const resetTouchInput = () => {
+    resetMoveStick();
+    keys.fire = false;
+    keys.shift = false;
+    document.getElementById("sprintButton").classList.remove("pressed");
+  };
+  let movePointerId = null;
+  const updateMoveStick = (event) => {
+    const bounds = moveStick.getBoundingClientRect();
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    const radius = bounds.width * 0.34;
+    const dx = event.clientX - centerX;
+    const dy = event.clientY - centerY;
+    const distance = Math.min(Math.hypot(dx, dy), radius);
+    const angle = Math.atan2(dy, dx);
+    const stickX = Math.cos(angle) * distance;
+    const stickY = Math.sin(angle) * distance;
+    touchMoveX = stickX / radius;
+    touchMoveY = stickY / radius;
+    moveStick.style.setProperty("--stick-x", `${stickX}px`);
+    moveStick.style.setProperty("--stick-y", `${stickY}px`);
+  };
+  moveStick.addEventListener("pointerdown", (event) => {
+    if (!touchPlaying || isDead) return;
+    event.preventDefault();
+    movePointerId = event.pointerId;
+    moveStick.setPointerCapture(event.pointerId);
+    updateMoveStick(event);
+  });
+  moveStick.addEventListener("pointermove", (event) => {
+    if (event.pointerId === movePointerId) updateMoveStick(event);
+  });
+  const endMove = (event) => {
+    if (event.pointerId !== movePointerId) return;
+    movePointerId = null;
+    resetMoveStick();
+  };
+  moveStick.addEventListener("pointerup", endMove);
+  moveStick.addEventListener("pointercancel", endMove);
+  moveStick.addEventListener("lostpointercapture", endMove);
+
+  canvas.addEventListener("pointerdown", (event) => {
+    if (!touchDevice || !touchPlaying || isDead || event.pointerType !== "touch" || event.clientX < window.innerWidth * 0.42) return;
+    event.preventDefault();
+    aimPointerId = event.pointerId;
+    aimLastX = event.clientX;
+    aimLastY = event.clientY;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== aimPointerId) return;
+    const dx = event.clientX - aimLastX;
+    const dy = event.clientY - aimLastY;
+    aimLastX = event.clientX;
+    aimLastY = event.clientY;
+    camera.rotation.y += dx * 0.006;
+    camera.rotation.x = BABYLON.Scalar.Clamp(camera.rotation.x + dy * 0.006, -1.35, 1.35);
+  });
+  const endAim = (event) => {
+    if (event.pointerId === aimPointerId) aimPointerId = null;
+  };
+  canvas.addEventListener("pointerup", endAim);
+  canvas.addEventListener("pointercancel", endAim);
+  canvas.addEventListener("lostpointercapture", endAim);
+
+  document.getElementById("fireButton").addEventListener("pointerdown", (event) => {
+    if (!touchPlaying || isDead) return;
+    event.preventDefault();
+    keys.fire = true;
+    fire();
+  });
+  const releaseFire = () => { keys.fire = false; };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+    document.getElementById("fireButton").addEventListener(eventName, releaseFire);
+  });
+  document.getElementById("reloadButton").addEventListener("pointerdown", (event) => {
+    if (!touchPlaying || isDead) return;
+    event.preventDefault();
+    beginReload();
+  });
+  const sprintButton = document.getElementById("sprintButton");
+  sprintButton.addEventListener("pointerdown", (event) => {
+    if (!touchPlaying || isDead) return;
+    event.preventDefault();
+    keys.shift = true;
+    sprintButton.classList.add("pressed");
+    sprintButton.setPointerCapture(event.pointerId);
+  });
+  const releaseSprint = () => {
+    keys.shift = false;
+    sprintButton.classList.remove("pressed");
+  };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+    sprintButton.addEventListener(eventName, releaseSprint);
   });
 
   window.addEventListener("keydown", (event) => {
@@ -316,7 +441,7 @@ window.addEventListener("load", () => {
     }
   });
   window.addEventListener("keyup", (event) => { keys[event.key.toLowerCase()] = false; });
-  window.addEventListener("blur", () => { Object.keys(keys).forEach((key) => { keys[key] = false; }); });
+  window.addEventListener("blur", () => { Object.keys(keys).forEach((key) => { keys[key] = false; }); resetTouchInput(); });
 
   socket.on("connect", () => {
     connectionDot.classList.add("connected");
@@ -379,6 +504,9 @@ window.addEventListener("load", () => {
   socket.on("playerDied", (data) => {
     isDead = true;
     mouseAimFallback = false;
+    touchPlaying = false;
+    resetTouchInput();
+    updateTouchControls();
     isReloading = false;
     setHealth(0);
     respawnNotice.textContent = "ELIMINATED  /  RESPAWNING IN 3 SECONDS";
@@ -398,6 +526,7 @@ window.addEventListener("load", () => {
       startButton.disabled = false;
       startButton.querySelector("span").textContent = "REDEPLOY TO ARENA";
       overlay.classList.remove("hidden");
+      updateTouchControls();
     } else {
       addPlayer(data.id, data);
     }
@@ -410,7 +539,7 @@ window.addEventListener("load", () => {
   scene.onBeforeRenderObservable.add(() => {
     const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
     const now = performance.now();
-    if (!isDead && (document.pointerLockElement === canvas || mouseAimFallback)) {
+    if (!isDead && isPlaying()) {
       const forward = camera.getDirection(BABYLON.Axis.Z);
       const right = camera.getDirection(BABYLON.Axis.X);
       forward.y = 0;
@@ -419,10 +548,11 @@ window.addEventListener("load", () => {
       right.normalize();
       let moveX = 0;
       let moveZ = 0;
-      if (keys.w) { moveX += forward.x; moveZ += forward.z; }
-      if (keys.s) { moveX -= forward.x; moveZ -= forward.z; }
-      if (keys.d) { moveX += right.x; moveZ += right.z; }
-      if (keys.a) { moveX -= right.x; moveZ -= right.z; }
+      const forwardInput = (keys.w ? 1 : 0) - (keys.s ? 1 : 0) - touchMoveY;
+      const strafeInput = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + touchMoveX;
+      moveX += forward.x * forwardInput + right.x * strafeInput;
+      moveZ += forward.z * forwardInput + right.z * strafeInput;
+      if (keys.fire) fire();
       const magnitude = Math.hypot(moveX, moveZ);
       if (magnitude > 0) {
         const speed = keys.shift ? 9.5 : 6.4;
