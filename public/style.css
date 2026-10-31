@@ -174,16 +174,22 @@ body { user-select: none; }
 .stat-block { display: grid; gap: 3px; }
 .stat-block strong { font-family: "DM Mono", monospace; font-size: 20px; font-weight: 500; }
 .stat-divider { height: 29px; width: 1px; background: rgba(205, 230, 226, .15); }
-.weapon-panel { min-width: 190px; padding: 12px 15px; text-align: right; background: linear-gradient(270deg, rgba(7, 14, 18, .8), rgba(7, 14, 18, .24)); border-right: 2px solid var(--cyan); }
+.weapon-panel { min-width: 235px; padding: 12px 15px; text-align: right; background: linear-gradient(270deg, rgba(7, 14, 18, .8), rgba(7, 14, 18, .24)); border-right: 2px solid var(--cyan); }
 .weapon-name { font-size: 17px; font-weight: 700; letter-spacing: .06em; }
 .weapon-mark { color: var(--cyan); font-size: 13px; }
 .weapon-class { color: #728184; font-size: 11px; font-weight: 500; }
 .ammo-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 7px; margin-top: -1px; font-family: "DM Mono", monospace; }
 .ammo-row strong { font-size: 28px; font-weight: 500; }
+.ammo-divider[hidden] { display: none; }
 .ammo-divider, .ammo-reserve { color: #718083; font-size: 12px; }
 .reload-label { display: none; margin-left: 4px; color: var(--cyan); font-size: 8px; letter-spacing: .1em; }
 .reload-label.visible { display: inline; }
 .weapon-hint { color: #627174; font-size: 8px; }
+.weapon-selector { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 5px; pointer-events: auto; }
+.weapon-selector button { display: grid; width: 30px; height: 24px; place-items: center; border: 1px solid rgba(84, 242, 210, .42); background: rgba(7, 14, 18, .72); color: var(--cyan); cursor: pointer; font-family: "DM Mono", monospace; font-size: 16px; line-height: 1; touch-action: manipulation; }
+.weapon-selector button:hover, .weapon-selector button:active { border-color: var(--cyan); background: rgba(84, 242, 210, .18); }
+.weapon-selector span { min-width: 30px; color: #718083; font-family: "DM Mono", monospace; font-size: 8px; text-align: center; }
+.mobile-weapon-selector { display: none; }
 
 .controls-hint { bottom: 15px; left: 50%; display: flex; align-items: center; gap: 5px; transform: translateX(-50%); color: #899799; font-family: "DM Mono", monospace; font-size: 8px; letter-spacing: .06em; white-space: nowrap; }
 kbd { display: inline-grid; min-width: 16px; height: 16px; place-items: center; border: 1px solid rgba(213, 234, 229, .18); color: #c1ccca; font: inherit; }
@@ -194,7 +200,11 @@ kbd { display: inline-grid; min-width: 16px; height: 16px; place-items: center; 
 .move-stick { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: max(20px, env(safe-area-inset-left)); display: grid; width: 128px; height: 128px; place-items: center; border: 1px solid rgba(211, 235, 230, .3); border-radius: 50%; background: rgba(8, 18, 22, .45); color: rgba(223, 239, 236, .58); pointer-events: auto; touch-action: none; }
 .stick-label { font-family: "DM Mono", monospace; font-size: 9px; letter-spacing: .14em; }
 .stick-thumb { position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; border: 1px solid rgba(84, 242, 210, .75); border-radius: 50%; background: rgba(84, 242, 210, .28); box-shadow: 0 0 18px rgba(84, 242, 210, .18); transform: translate(calc(-50% + var(--stick-x, 0px)), calc(-50% + var(--stick-y, 0px))); }
-.touch-actions { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); width: 150px; height: 160px; pointer-events: none; }
+.touch-actions { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); width: 190px; height: 210px; pointer-events: none; }
+.touch-device .bottom-hud .weapon-selector { display: none; }
+.touch-device .touch-actions .mobile-weapon-selector { position: absolute; bottom: 140px; left: 0; display: flex; flex-direction: row; justify-content: center; gap: 4px; width: 130px; margin: 0; padding: 4px; border: 1px solid rgba(213, 234, 229, .16); background: rgba(7, 14, 18, .82); pointer-events: auto; }
+.touch-device .touch-actions .mobile-weapon-selector button { width: 44px; height: 44px; padding: 0; font-size: 20px; touch-action: manipulation; }
+.touch-device .touch-actions .mobile-weapon-selector span { min-width: 22px; font-size: 8px; }
 .touch-action { position: absolute; display: grid; place-items: center; border: 1px solid rgba(220, 239, 235, .35); border-radius: 50%; background: rgba(8, 18, 22, .68); color: var(--ink); font-family: "DM Mono", monospace; font-size: 9px; letter-spacing: .08em; pointer-events: auto; touch-action: none; user-select: none; }
 .fire-action { right: 0; bottom: 0; width: 78px; height: 78px; border-color: rgba(255, 119, 95, .75); background: rgba(255, 119, 95, .26); color: #fff0ec; font-size: 11px; }
 .reload-action { right: 90px; bottom: 12px; width: 54px; height: 54px; }
@@ -226,7 +236,11 @@ kbd { display: inline-grid; min-width: 16px; height: 16px; place-items: center; 
   .leaderboard { top: 75px; right: 17px; width: 160px; }
   .kill-feed { top: 235px; right: 17px; }
   .bottom-hud { right: 17px; bottom: 43px; left: 17px; }
-  .health-panel, .weapon-panel { width: 145px; min-width: 0; padding: 9px; }
+  .health-panel { width: 145px; }
+  .weapon-panel { width: 170px; min-width: 0; padding: 9px; }
+  .weapon-selector { gap: 8px; margin-top: 5px; }
+  .weapon-selector button { width: 36px; height: 28px; font-size: 18px; }
+  .weapon-hint { font-size: 6px; }
   .player-stats { gap: 9px; padding: 8px; }
   .stat-block strong { font-size: 16px; }
   .stat-block .hud-eyebrow { font-size: 7px; }
@@ -245,7 +259,8 @@ kbd { display: inline-grid; min-width: 16px; height: 16px; place-items: center; 
 @media (max-width: 430px) {
   .leaderboard { width: 140px; padding: 10px; }
   .player-stats { gap: 7px; }
-  .health-panel, .weapon-panel { width: 124px; }
+  .health-panel { width: 124px; }
+  .weapon-panel { width: 145px; }
   .weapon-name { font-size: 14px; }
   .weapon-class { font-size: 9px; }
   .controls-hint { gap: 3px; font-size: 6px; }

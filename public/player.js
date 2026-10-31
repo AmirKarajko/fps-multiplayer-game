@@ -38,10 +38,30 @@ class Player {
       arm.parent = this.root;
     }
 
-    this.weapon = BABYLON.MeshBuilder.CreateBox(`weapon-${id}`, { width: 0.18, height: 0.2, depth: 0.8 }, scene);
-    this.weapon.position.set(0.23, 1.26, 0.42);
-    this.weapon.material = this.darkMaterial;
-    this.weapon.parent = this.root;
+    this.weaponParts = {};
+    const addWeaponPart = (weapon, name, shape, position, material) => {
+      const part = shape.type === "sphere"
+        ? BABYLON.MeshBuilder.CreateSphere(`weapon-${id}-${name}`, shape.options, scene)
+        : BABYLON.MeshBuilder.CreateBox(`weapon-${id}-${name}`, shape.options, scene);
+      part.position.set(position.x, position.y, position.z);
+      part.material = material;
+      part.parent = this.root;
+      if (!this.weaponParts[weapon]) this.weaponParts[weapon] = [];
+      this.weaponParts[weapon].push(part);
+    };
+    addWeaponPart("rifle", "rifle", { type: "box", options: { width: 0.16, height: 0.18, depth: 0.8 } },
+      { x: 0.23, y: 1.26, z: 0.42 }, this.darkMaterial);
+    addWeaponPart("shotgun", "shotgun", { type: "box", options: { width: 0.19, height: 0.22, depth: 1.05 } },
+      { x: 0.23, y: 1.26, z: 0.48 }, this.darkMaterial);
+    addWeaponPart("shotgun", "shotgun-pump", { type: "box", options: { width: 0.2, height: 0.12, depth: 0.25 } },
+      { x: 0.23, y: 1.15, z: 0.63 }, this.material);
+    addWeaponPart("pistol", "pistol", { type: "box", options: { width: 0.16, height: 0.16, depth: 0.42 } },
+      { x: 0.23, y: 1.25, z: 0.34 }, this.darkMaterial);
+    addWeaponPart("knife", "knife", { type: "box", options: { width: 0.06, height: 0.06, depth: 0.62 } },
+      { x: 0.23, y: 1.3, z: 0.37 }, this.material);
+    addWeaponPart("grenade", "grenade", { type: "sphere", options: { diameter: 0.3, segments: 8 } },
+      { x: 0.23, y: 1.3, z: 0.4 }, this.material);
+    this.setWeapon(data.weapon || "rifle");
     this.root.setEnabled(!isLocal);
   }
 
@@ -56,6 +76,12 @@ class Player {
 
   setRotation(yaw) {
     this.root.rotation.y = yaw;
+  }
+
+  setWeapon(weapon) {
+    Object.entries(this.weaponParts).forEach(([name, parts]) => {
+      parts.forEach((part) => part.setEnabled(name === weapon));
+    });
   }
 
   dispose() {

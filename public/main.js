@@ -110,21 +110,50 @@ window.addEventListener("load", () => {
 
   const viewWeapon = new BABYLON.TransformNode("view-weapon", scene);
   viewWeapon.parent = camera;
-  viewWeapon.position.set(0.37, -0.34, 0.72);
-  viewWeapon.rotation.set(-0.04, 0.02, -0.02);
-  const gunBody = BABYLON.MeshBuilder.CreateBox("view-gun-body", { width: 0.16, height: 0.19, depth: 0.68 }, scene);
-  gunBody.parent = viewWeapon;
-  gunBody.position.set(0, 0, 0.1);
-  gunBody.material = darkMaterial;
-  const gunTop = BABYLON.MeshBuilder.CreateBox("view-gun-top", { width: 0.1, height: 0.075, depth: 0.48 }, scene);
-  gunTop.parent = viewWeapon;
-  gunTop.position.set(0, 0.12, 0.08);
-  gunTop.material = accentMaterial;
-  const gunGrip = BABYLON.MeshBuilder.CreateBox("view-gun-grip", { width: 0.11, height: 0.24, depth: 0.14 }, scene);
-  gunGrip.parent = viewWeapon;
-  gunGrip.position.set(0, -0.17, -0.12);
-  gunGrip.rotation.x = -0.2;
-  gunGrip.material = darkMaterial;
+  const weaponModels = {};
+  const addWeaponPart = (name, shape, position, partMaterial, rotation = null) => {
+    const part = shape.type === "sphere"
+      ? BABYLON.MeshBuilder.CreateSphere(name, shape.options, scene)
+      : BABYLON.MeshBuilder.CreateBox(name, shape.options, scene);
+    part.parent = viewWeapon;
+    part.position.set(position.x, position.y, position.z);
+    if (rotation) part.rotation.set(rotation.x, rotation.y, rotation.z);
+    part.material = partMaterial;
+    if (!weaponModels[shape.weapon]) weaponModels[shape.weapon] = [];
+    weaponModels[shape.weapon].push(part);
+    return part;
+  };
+  const addBox = (weapon, name, size, position, partMaterial, rotation = null) =>
+    addWeaponPart(name, { type: "box", weapon, options: size }, position, partMaterial, rotation);
+  const addSphere = (weapon, name, diameter, position, partMaterial) =>
+    addWeaponPart(name, { type: "sphere", weapon, options: { diameter, segments: 10 } }, position, partMaterial);
+
+  addBox("rifle", "view-rifle-body", { width: 0.16, height: 0.19, depth: 0.68 }, { x: 0, y: 0, z: 0.1 }, darkMaterial);
+  addBox("rifle", "view-rifle-barrel", { width: 0.075, height: 0.075, depth: 0.32 }, { x: 0, y: 0.025, z: 0.57 }, accentMaterial);
+  addBox("rifle", "view-rifle-sight", { width: 0.09, height: 0.075, depth: 0.42 }, { x: 0, y: 0.12, z: 0.08 }, accentMaterial);
+  addBox("rifle", "view-rifle-mag", { width: 0.11, height: 0.25, depth: 0.16 }, { x: 0, y: -0.19, z: 0.13 }, darkMaterial, { x: -0.2, y: 0, z: 0 });
+  addBox("rifle", "view-rifle-grip", { width: 0.11, height: 0.22, depth: 0.14 }, { x: 0, y: -0.17, z: -0.12 }, darkMaterial, { x: -0.2, y: 0, z: 0 });
+  addBox("shotgun", "view-shotgun-body", { width: 0.17, height: 0.2, depth: 0.58 }, { x: 0, y: 0, z: 0.08 }, darkMaterial);
+  addBox("shotgun", "view-shotgun-barrel", { width: 0.09, height: 0.09, depth: 0.52 }, { x: 0, y: 0.025, z: 0.62 }, accentMaterial);
+  addBox("shotgun", "view-shotgun-pump", { width: 0.19, height: 0.13, depth: 0.28 }, { x: 0, y: -0.1, z: 0.36 }, darkMaterial);
+  addBox("shotgun", "view-shotgun-grip", { width: 0.12, height: 0.25, depth: 0.16 }, { x: 0, y: -0.18, z: -0.12 }, darkMaterial);
+  addBox("pistol", "view-pistol-body", { width: 0.15, height: 0.16, depth: 0.38 }, { x: 0, y: 0.01, z: 0.12 }, darkMaterial);
+  addBox("pistol", "view-pistol-slide", { width: 0.13, height: 0.08, depth: 0.38 }, { x: 0, y: 0.1, z: 0.16 }, accentMaterial);
+  addBox("pistol", "view-pistol-grip", { width: 0.12, height: 0.24, depth: 0.15 }, { x: 0, y: -0.16, z: -0.08 }, darkMaterial, { x: -0.2, y: 0, z: 0 });
+  addBox("knife", "view-knife-blade", { width: 0.075, height: 0.035, depth: 0.52 }, { x: -0.08, y: 0.03, z: 0.38 }, accentMaterial);
+  addBox("knife", "view-knife-handle", { width: 0.11, height: 0.08, depth: 0.24 }, { x: -0.08, y: -0.02, z: 0.01 }, darkMaterial);
+  addBox("knife", "view-knife-guard", { width: 0.22, height: 0.045, depth: 0.06 }, { x: -0.08, y: 0.02, z: 0.16 }, darkMaterial);
+  addSphere("grenade", "view-grenade-body", 0.3, { x: 0, y: 0, z: 0.24 }, darkMaterial);
+  addBox("grenade", "view-grenade-band", { width: 0.32, height: 0.06, depth: 0.32 }, { x: 0, y: 0, z: 0.24 }, accentMaterial);
+  addBox("grenade", "view-grenade-pin", { width: 0.12, height: 0.08, depth: 0.16 }, { x: 0.11, y: 0.16, z: 0.12 }, darkMaterial);
+
+  const setViewWeapon = (weapon) => {
+    Object.entries(weaponModels).forEach(([name, parts]) => {
+      parts.forEach((part) => part.setEnabled(name === weapon));
+    });
+    viewWeapon.position.set(weapon === "knife" ? 0.29 : 0.37, -0.34, 0.72);
+    viewWeapon.rotation.set(-0.04, weapon === "knife" ? -0.1 : 0.02, -0.02);
+  };
 
   const socket = io();
   const overlay = document.getElementById("startOverlay");
@@ -138,7 +167,22 @@ window.addEventListener("load", () => {
   const playerData = new Map();
   const keys = Object.create(null);
   let localId = null;
-  let localAmmo = 12;
+  const WEAPON_INFO = {
+    rifle: { name: "VANGUARD", className: "AR-9", capacity: 30, interval: 115, reloadable: true },
+    shotgun: { name: "BREACHER", className: "PUMP", capacity: 8, interval: 650, reloadable: true },
+    pistol: { name: "SIDEARM", className: "P-9", capacity: 15, interval: 300, reloadable: true },
+    knife: { name: "CUTTER", className: "MELEE", capacity: Infinity, interval: 550, reloadable: false },
+    grenade: { name: "FRAG", className: "EXPLOSIVE", capacity: Infinity, interval: 700, reloadable: false }
+  };
+  const WEAPON_ORDER = Object.keys(WEAPON_INFO);
+  const ammoByWeapon = { rifle: 30, shotgun: 8, pistol: 15, knife: 0, grenade: 3 };
+  const weaponStepButtons = [...document.querySelectorAll("[data-weapon-step]")];
+  const weaponPositionLabels = [...document.querySelectorAll("[data-weapon-position]")];
+  const grenadeProjectiles = new Map();
+  const grenadeEffects = [];
+  let selectedWeapon = "rifle";
+  let localAmmo = ammoByWeapon.rifle;
+  let knifeSwingStartedAt = 0;
   let isDead = false;
   let isReloading = false;
   let mouseAimFallback = false;
@@ -168,6 +212,7 @@ window.addEventListener("load", () => {
     const model = otherPlayers.get(id);
     model.setPosition(data.x, data.z);
     model.setRotation(data.yaw || 0);
+    model.setWeapon(data.weapon || "rifle");
     model.setAlive(data.hp > 0);
   };
 
@@ -214,14 +259,52 @@ window.addEventListener("load", () => {
 
   const setAmmo = (amount) => {
     localAmmo = amount;
-    document.getElementById("ammoValue").textContent = String(amount);
+    ammoByWeapon[selectedWeapon] = amount;
+    const unlimited = selectedWeapon === "knife" || selectedWeapon === "grenade";
+    document.getElementById("ammoValue").textContent = unlimited ? "∞" : String(amount);
+    document.getElementById("ammoDivider").hidden = unlimited;
+    document.getElementById("ammoReserve").textContent = unlimited ? "" : "∞";
+  };
+
+  const updateWeapon = (weapon, notifyServer = true) => {
+    if (!WEAPON_INFO[weapon]) return;
+    selectedWeapon = weapon;
+    knifeSwingStartedAt = 0;
+    isReloading = false;
+    setViewWeapon(weapon);
+    document.getElementById("weaponName").textContent = WEAPON_INFO[weapon].name;
+    document.getElementById("weaponClass").textContent = `/ ${WEAPON_INFO[weapon].className}`;
+    document.getElementById("reloadLabel").classList.remove("visible");
+    document.querySelector(".weapon-hint").textContent = WEAPON_INFO[weapon].reloadable
+      ? "[ R ] RELOAD  ·  [ 1–5 ] SWITCH"
+      : "[ 1–5 ] SWITCH";
+    const position = `${WEAPON_ORDER.indexOf(weapon) + 1} / ${WEAPON_ORDER.length}`;
+    weaponPositionLabels.forEach((label) => { label.textContent = position; });
+    setAmmo(ammoByWeapon[weapon]);
+    if (notifyServer && socket.connected) socket.emit("selectWeapon", weapon);
+  };
+
+  const cycleWeapon = (step) => {
+    if (isDead) return;
+    const currentIndex = WEAPON_ORDER.indexOf(selectedWeapon);
+    const nextIndex = (currentIndex + step + WEAPON_ORDER.length) % WEAPON_ORDER.length;
+    updateWeapon(WEAPON_ORDER[nextIndex]);
+  };
+
+  const setAmmoInventory = (inventory) => {
+    if (!inventory) return;
+    Object.entries(inventory).forEach(([weapon, amount]) => {
+      if (Object.prototype.hasOwnProperty.call(WEAPON_INFO, weapon) && Number.isFinite(amount)) ammoByWeapon[weapon] = amount;
+    });
+    setAmmo(ammoByWeapon[selectedWeapon]);
   };
 
   const isPlaying = () => document.pointerLockElement === canvas || mouseAimFallback || (touchDevice && touchPlaying);
   const updateTouchControls = () => touchControls.classList.toggle("active", touchDevice && touchPlaying && !isDead);
 
   const beginReload = () => {
-    if (isDead || isReloading || localAmmo === 12 || !socket.connected) return;
+    const weapon = WEAPON_INFO[selectedWeapon];
+    if (isDead || isReloading || !weapon.reloadable || localAmmo === weapon.capacity || !socket.connected) return;
     isReloading = true;
     document.getElementById("reloadLabel").classList.add("visible");
     socket.emit("reload");
@@ -241,6 +324,7 @@ window.addEventListener("load", () => {
   };
 
   const makeTracer = (data) => {
+    if (data.weapon === "grenade" || data.weapon === "knife") return;
     const points = [
       new BABYLON.Vector3(data.from.x, data.from.y, data.from.z),
       new BABYLON.Vector3(data.to.x, data.to.y, data.to.z)
@@ -251,23 +335,67 @@ window.addEventListener("load", () => {
     setTimeout(() => tracer.dispose(), 115);
     if (data.shooterId === localId) {
       viewWeapon.position.z = 0.58;
-      setTimeout(() => { viewWeapon.position.z = 0.72; }, 65);
+      setTimeout(() => { viewWeapon.position.z = 0.72; }, 90);
     }
   };
 
   const fire = () => {
     if (!isPlaying() || isDead || isReloading) return;
-    if (localAmmo <= 0) {
+    const weapon = WEAPON_INFO[selectedWeapon];
+    if (selectedWeapon !== "knife" && localAmmo <= 0) {
       beginReload();
       return;
     }
     const now = performance.now();
-    if (now - lastShotAt < 175) return;
+    if (now - lastShotAt < weapon.interval) return;
     lastShotAt = now;
-    setAmmo(localAmmo - 1);
+    if (selectedWeapon === "knife") knifeSwingStartedAt = now;
+    else if (selectedWeapon !== "grenade") setAmmo(localAmmo - 1);
     const direction = camera.getDirection(BABYLON.Axis.Z).normalize();
     socket.emit("shoot", { direction: { x: direction.x, y: direction.y, z: direction.z } });
   };
+
+  const makeGrenade = (data) => {
+    const mesh = BABYLON.MeshBuilder.CreateSphere(`grenade-${data.id}`, { diameter: 0.28, segments: 10 }, scene);
+    const grenadeMaterial = material(`grenade-material-${data.id}`, "#e3b844", 0.22);
+    mesh.material = grenadeMaterial;
+    grenadeProjectiles.set(data.id, {
+      mesh,
+      material: grenadeMaterial,
+      from: new BABYLON.Vector3(data.from.x, data.from.y, data.from.z),
+      to: new BABYLON.Vector3(data.to.x, data.to.y, data.to.z),
+      startedAt: performance.now(),
+      duration: data.fuseTime
+    });
+    if (data.shooterId === localId) {
+      viewWeapon.position.z = 0.58;
+      setTimeout(() => { viewWeapon.position.z = 0.72; }, 90);
+    }
+  };
+
+  const explodeGrenade = (data) => {
+    const projectile = grenadeProjectiles.get(data.id);
+    if (projectile) {
+      projectile.mesh.dispose();
+      projectile.material.dispose();
+      grenadeProjectiles.delete(data.id);
+    }
+    const effect = BABYLON.MeshBuilder.CreateSphere(`explosion-${data.id}`, { diameter: 1, segments: 12 }, scene);
+    const effectMaterial = material(`explosion-material-${data.id}`, "#ff775f", 0.55);
+    effectMaterial.alpha = 0.52;
+    effect.material = effectMaterial;
+    effect.position.set(data.position.x, data.position.y, data.position.z);
+    grenadeEffects.push({ mesh: effect, material: effectMaterial, startedAt: performance.now(), radius: data.radius });
+  };
+
+  weaponStepButtons.forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      cycleWeapon(Number(button.dataset.weaponStep));
+    });
+  });
+  updateWeapon("rifle", false);
 
   const requestPointerLock = () => {
     if (isDead) return;
@@ -299,7 +427,13 @@ window.addEventListener("load", () => {
 
   startButton.addEventListener("click", requestPointerLock);
   canvas.addEventListener("mousedown", (event) => {
-    if (event.button === 0) fire();
+    if (event.button === 0) {
+      keys.fire = true;
+      fire();
+    }
+  });
+  window.addEventListener("mouseup", (event) => {
+    if (event.button === 0) keys.fire = false;
   });
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   document.addEventListener("pointerlockchange", () => {
@@ -394,15 +528,17 @@ window.addEventListener("load", () => {
   canvas.addEventListener("pointercancel", endAim);
   canvas.addEventListener("lostpointercapture", endAim);
 
-  document.getElementById("fireButton").addEventListener("pointerdown", (event) => {
+  const fireButton = document.getElementById("fireButton");
+  fireButton.addEventListener("pointerdown", (event) => {
     if (!touchPlaying || isDead) return;
     event.preventDefault();
     keys.fire = true;
     fire();
+    fireButton.setPointerCapture(event.pointerId);
   });
   const releaseFire = () => { keys.fire = false; };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
-    document.getElementById("fireButton").addEventListener(eventName, releaseFire);
+    fireButton.addEventListener(eventName, releaseFire);
   });
   document.getElementById("reloadButton").addEventListener("pointerdown", (event) => {
     if (!touchPlaying || isDead) return;
@@ -430,6 +566,9 @@ window.addEventListener("load", () => {
     keys[key] = true;
     if (["w", "a", "s", "d", " "].includes(key)) event.preventDefault();
     if (key === "r" && !event.repeat) beginReload();
+    if (!event.repeat && "12345".includes(key)) {
+      updateWeapon(["rifle", "shotgun", "pistol", "knife", "grenade"][Number(key) - 1]);
+    }
     if (key === "escape") {
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       else if (mouseAimFallback) {
@@ -460,7 +599,9 @@ window.addEventListener("load", () => {
     const ownData = state.players[localId];
     if (ownData) {
       updatePlayer(ownData);
-      setAmmo(ownData.ammo === undefined ? 12 : ownData.ammo);
+      setAmmoInventory(ownData.ammoByWeapon);
+      updateWeapon(ownData.weapon || "rifle", false);
+      if (!ownData.ammoByWeapon && ownData.ammo !== undefined) setAmmo(ownData.ammo);
       if (ownData.reloading) beginReload();
     }
     startButton.querySelector("span").textContent = "DEPLOY TO ARENA";
@@ -480,6 +621,8 @@ window.addEventListener("load", () => {
     renderLeaderboard();
   });
   socket.on("shotFired", makeTracer);
+  socket.on("grenadeThrown", makeGrenade);
+  socket.on("grenadeExploded", explodeGrenade);
   socket.on("shotResult", (result) => {
     if (!result.hit) return;
     const marker = document.getElementById("hitMarker");
@@ -488,11 +631,16 @@ window.addEventListener("load", () => {
   });
   socket.on("damageTaken", (data) => setHealth(data.hp));
   socket.on("ammoUpdate", (data) => {
-    setAmmo(data.ammo);
-    if (!data.reloading) {
+    setAmmoInventory(data.ammoByWeapon);
+    if (data.weapon === selectedWeapon) setAmmo(data.ammo);
+    if (data.weapon === selectedWeapon && !data.reloading) {
       isReloading = false;
       document.getElementById("reloadLabel").classList.remove("visible");
     }
+  });
+  socket.on("weaponUpdate", (data) => {
+    setAmmoInventory(data.ammoByWeapon);
+    updateWeapon(data.weapon, false);
   });
   socket.on("reloadStarted", () => {
     isReloading = true;
@@ -521,7 +669,8 @@ window.addEventListener("load", () => {
       isDead = false;
       camera.position.set(data.x, 1.65, data.z);
       setHealth(100);
-      setAmmo(12);
+      setAmmoInventory({ rifle: 30, shotgun: 8, pistol: 15, knife: 0, grenade: 3 });
+      updateWeapon(data.weapon || "rifle", false);
       respawnNotice.textContent = "";
       startButton.disabled = false;
       startButton.querySelector("span").textContent = "REDEPLOY TO ARENA";
@@ -539,6 +688,39 @@ window.addEventListener("load", () => {
   scene.onBeforeRenderObservable.add(() => {
     const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
     const now = performance.now();
+    if (selectedWeapon === "knife" && knifeSwingStartedAt > 0) {
+      const progress = Math.min(1, (now - knifeSwingStartedAt) / 300);
+      if (progress < 1) {
+        const swing = Math.sin(progress * Math.PI);
+        viewWeapon.position.y = -0.34 + swing * 0.42;
+        viewWeapon.position.z = 0.72 + swing * 0.12;
+        viewWeapon.rotation.x = -0.04 - swing * 0.85;
+        viewWeapon.rotation.z = -0.02 + swing * 0.58;
+      } else {
+        knifeSwingStartedAt = 0;
+        viewWeapon.position.set(0.29, -0.34, 0.72);
+        viewWeapon.rotation.set(-0.04, -0.1, -0.02);
+      }
+    }
+    grenadeProjectiles.forEach((projectile) => {
+      const progress = Math.min(1, (now - projectile.startedAt) / projectile.duration);
+      const position = BABYLON.Vector3.Lerp(projectile.from, projectile.to, progress);
+      position.y += Math.sin(progress * Math.PI) * 2.2;
+      projectile.mesh.position.copyFrom(position);
+      projectile.mesh.rotation.x += dt * 5;
+      projectile.mesh.rotation.z += dt * 3;
+    });
+    for (let index = grenadeEffects.length - 1; index >= 0; index -= 1) {
+      const effect = grenadeEffects[index];
+      const progress = (now - effect.startedAt) / 420;
+      if (progress >= 1) {
+        effect.mesh.dispose();
+        effect.material.dispose();
+        grenadeEffects.splice(index, 1);
+        continue;
+      }
+      effect.mesh.scaling.setAll(Math.max(0.2, progress * effect.radius * 2));
+    }
     if (!isDead && isPlaying()) {
       const forward = camera.getDirection(BABYLON.Axis.Z);
       const right = camera.getDirection(BABYLON.Axis.X);
