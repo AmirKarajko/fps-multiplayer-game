@@ -1,8 +1,9 @@
 # Neon Frontline
 Neon Frontline is a browser-based 3D multiplayer first-person shooter built with Babylon.js and Socket.IO. Players join the same free-for-all arena, fight using server-checked hits, and compete on the live leaderboard.
 
-## Run locally
+## How to run
 ```
+npm install express socket.io
 npm run start
 ```
 Open [http://localhost:3000](http://localhost:3000) in one or more browser tabs. Dependencies are installed with `npm install`.
