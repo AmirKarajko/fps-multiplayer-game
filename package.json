@@ -1,0 +1,25 @@
+{
+  "name": "babylon.js-multiplayer",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmirKarajko/babylon.js-Multiplayer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/AmirKarajko/babylon.js-Multiplayer/issues"
+  },
+  "homepage": "https://github.com/AmirKarajko/babylon.js-Multiplayer#readme",
+  "description": "",
+  "dependencies": {
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4"
+  }
+}

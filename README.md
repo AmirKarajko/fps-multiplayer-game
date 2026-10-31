@@ -1,0 +1,18 @@
+# Neon Frontline
+Neon Frontline is a browser-based 3D multiplayer first-person shooter built with Babylon.js and Socket.IO. Players join the same free-for-all arena, fight using server-checked hits, and compete on the live leaderboard.
+
+## Run locally
+```
+npm run start
+```
+Open [http://localhost:3000](http://localhost:3000) in one or more browser tabs. Dependencies are installed with `npm install`.
+
+## Controls
+- **W / A / S / D** — move
+- **Mouse** — aim
+- **Left click** — fire
+- **R** — reload
+- **Shift** — sprint
+- **Escape** — release the mouse; click **Redeploy to Arena** to resume
+
+The server runs on port `3000` by default. Set the `PORT` environment variable to use another port.

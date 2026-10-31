@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d13">
+  <title>Neon Frontline | Multiplayer FPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+</head>
+<body>
+  <canvas id="renderCanvas" aria-label="3D multiplayer arena"></canvas>
+
+  <div class="vignette" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Neon Frontline home">
+      <span class="brand-mark">N</span>
+      <span>NEON<span class="brand-light">FRONTLINE</span></span>
+    </a>
+    <div class="match-label"><span class="live-dot"></span> FREE FOR ALL <span class="divider">/</span> ARENA 01</div>
+    <div class="connection"><span id="connectionDot" class="connection-dot"></span><span id="connectionText">CONNECTING</span></div>
+  </header>
+
+  <section class="match-info" aria-label="Match info">
+    <div class="match-info-label">CURRENT MATCH</div>
+    <div class="match-info-value"><span id="playerCount">1</span><span class="muted"> / 16</span></div>
+    <div class="match-info-caption">OPERATORS ONLINE</div>
+  </section>
+
+  <section class="leaderboard" aria-label="Leaderboard">
+    <div class="leaderboard-heading">TOP OPERATORS <span>FRAG</span></div>
+    <div id="leaderboardRows" class="leaderboard-rows">
+      <div class="empty-leaderboard">Waiting for players...</div>
+    </div>
+  </section>
+
+  <div id="killFeed" class="kill-feed" aria-live="polite"></div>
+
+  <div class="center-ui" aria-hidden="true">
+    <div id="hitMarker" class="hit-marker"><i></i><i></i><i></i><i></i></div>
+    <div class="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+  </div>
+
+  <section class="bottom-hud" aria-label="Player status">
+    <div class="health-panel">
+      <div class="hud-eyebrow"><span class="health-icon">+</span> VITALS</div>
+      <div class="health-numbers"><strong id="healthValue">100</strong><span> / 100</span></div>
+      <div class="health-track"><span id="healthBar"></span></div>
+    </div>
+    <div class="player-stats">
+      <div class="stat-block"><span class="hud-eyebrow">ELIMINATIONS</span><strong id="killCount">0</strong></div>
+      <div class="stat-divider"></div>
+      <div class="stat-block"><span class="hud-eyebrow">DEATHS</span><strong id="deathCount">0</strong></div>
+    </div>
+    <div class="weapon-panel">
+      <div class="weapon-name"><span class="weapon-mark">▰</span> VANGUARD <span class="weapon-class">/ AR-9</span></div>
+      <div class="ammo-row"><strong id="ammoValue">12</strong><span class="ammo-divider">/</span><span class="ammo-reserve">∞</span><span id="reloadLabel" class="reload-label">RELOADING</span></div>
+      <div class="weapon-hint">[ R ] RELOAD</div>
+    </div>
+  </section>
+
+  <div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>·</span> <kbd>SHIFT</kbd> SPRINT <span>·</span> MOUSE AIM <span>·</span> CLICK FIRE</div>
+
+  <div id="startOverlay" class="overlay">
+    <div class="overlay-grid" aria-hidden="true"></div>
+    <div class="intro-card">
+      <div class="eyebrow"><span class="live-dot"></span> MULTIPLAYER COMBAT SIMULATION</div>
+      <h1>OWN THE<br><span>FRONTLINE.</span></h1>
+      <p>Lock in. Take aim. Make every shot count.</p>
+      <button id="startButton" class="start-button" type="button"><span>DEPLOY TO ARENA</span><b>↗</b></button>
+      <div class="start-footnote">WASD TO MOVE <span>·</span> MOUSE TO AIM <span>·</span> CLICK TO FIRE</div>
+    </div>
+    <div id="respawnNotice" class="respawn-notice"></div>
+    <div class="overlay-footer"><span>NEON FRONTLINE <span class="muted">v1.0</span></span><span>NO LOADOUT. NO MERCY.</span></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="player.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
