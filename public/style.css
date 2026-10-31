@@ -189,6 +189,19 @@ body { user-select: none; }
 kbd { display: inline-grid; min-width: 16px; height: 16px; place-items: center; border: 1px solid rgba(213, 234, 229, .18); color: #c1ccca; font: inherit; }
 .controls-hint span { padding: 0 4px; color: #536366; }
 
+.touch-controls { display: none; }
+.touch-device .touch-controls.active { position: fixed; z-index: 4; inset: 0; display: block; pointer-events: none; }
+.move-stick { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: max(20px, env(safe-area-inset-left)); display: grid; width: 128px; height: 128px; place-items: center; border: 1px solid rgba(211, 235, 230, .3); border-radius: 50%; background: rgba(8, 18, 22, .45); color: rgba(223, 239, 236, .58); pointer-events: auto; touch-action: none; }
+.stick-label { font-family: "DM Mono", monospace; font-size: 9px; letter-spacing: .14em; }
+.stick-thumb { position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; border: 1px solid rgba(84, 242, 210, .75); border-radius: 50%; background: rgba(84, 242, 210, .28); box-shadow: 0 0 18px rgba(84, 242, 210, .18); transform: translate(calc(-50% + var(--stick-x, 0px)), calc(-50% + var(--stick-y, 0px))); }
+.touch-actions { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); width: 150px; height: 160px; pointer-events: none; }
+.touch-action { position: absolute; display: grid; place-items: center; border: 1px solid rgba(220, 239, 235, .35); border-radius: 50%; background: rgba(8, 18, 22, .68); color: var(--ink); font-family: "DM Mono", monospace; font-size: 9px; letter-spacing: .08em; pointer-events: auto; touch-action: none; user-select: none; }
+.fire-action { right: 0; bottom: 0; width: 78px; height: 78px; border-color: rgba(255, 119, 95, .75); background: rgba(255, 119, 95, .26); color: #fff0ec; font-size: 11px; }
+.reload-action { right: 90px; bottom: 12px; width: 54px; height: 54px; }
+.sprint-action { right: 7px; bottom: 91px; width: 60px; height: 38px; border-radius: 20px; }
+.sprint-action.pressed { border-color: var(--cyan); color: var(--cyan); background: rgba(84, 242, 210, .2); }
+.aim-hint { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(194px, calc(env(safe-area-inset-bottom) + 170px)); color: rgba(223, 239, 236, .42); font: 8px "DM Mono", monospace; letter-spacing: .1em; pointer-events: none; }
+
 .overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(5, 10, 14, .82); backdrop-filter: blur(5px); }
 .overlay.hidden { display: none; }
 .overlay-grid { position: absolute; inset: 0; opacity: .15; background-image: linear-gradient(rgba(99, 233, 211, .13) 1px, transparent 1px), linear-gradient(90deg, rgba(99, 233, 211, .13) 1px, transparent 1px); background-size: 70px 70px; mask-image: radial-gradient(ellipse, black, transparent 70%); }
@@ -202,6 +215,7 @@ kbd { display: inline-grid; min-width: 16px; height: 16px; place-items: center; 
 .start-button b { font-size: 18px; }
 .start-footnote { margin-top: 17px; color: #718083; font-size: 8px; }
 .start-footnote span { padding: 0 5px; color: #49585b; }
+.touch-start-footnote { display: none; }
 .respawn-notice { position: absolute; bottom: 95px; color: var(--orange); font-family: "DM Mono", monospace; font-size: 12px; letter-spacing: .12em; }
 .overlay-footer { position: absolute; right: 32px; bottom: 22px; left: 32px; display: flex; justify-content: space-between; color: #6d7a7c; font-size: 8px; }
 
@@ -219,6 +233,13 @@ kbd { display: inline-grid; min-width: 16px; height: 16px; place-items: center; 
   .controls-hint { bottom: 12px; font-size: 7px; }
   .controls-hint kbd:nth-of-type(5), .controls-hint kbd:nth-of-type(6), .controls-hint span:nth-of-type(1) { display: none; }
   .overlay-footer { right: 17px; left: 17px; font-size: 7px; }
+}
+
+@media (max-width: 700px) and (pointer: coarse) {
+  .touch-device .controls-hint { display: none; }
+  .touch-device .bottom-hud { bottom: max(166px, calc(env(safe-area-inset-bottom) + 150px)); }
+  .touch-device .desktop-start-footnote { display: none; }
+  .touch-device .touch-start-footnote { display: block; }
 }
 
 @media (max-width: 430px) {

@@ -64,6 +64,19 @@
 
   <div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>·</span> <kbd>SHIFT</kbd> SPRINT <span>·</span> MOUSE AIM <span>·</span> CLICK FIRE</div>
 
+  <section id="touchControls" class="touch-controls" aria-label="Touch controls">
+    <div id="moveStick" class="move-stick" aria-label="Move">
+      <span class="stick-label">MOVE</span>
+      <span id="stickThumb" class="stick-thumb"></span>
+    </div>
+    <div class="touch-actions">
+      <button id="sprintButton" class="touch-action sprint-action" type="button" aria-label="Sprint">SPRINT</button>
+      <button id="reloadButton" class="touch-action reload-action" type="button" aria-label="Reload">RELOAD</button>
+      <button id="fireButton" class="touch-action fire-action" type="button" aria-label="Fire">FIRE</button>
+    </div>
+    <div class="aim-hint">DRAG RIGHT SIDE TO AIM</div>
+  </section>
+
   <div id="startOverlay" class="overlay">
     <div class="overlay-grid" aria-hidden="true"></div>
     <div class="intro-card">
@@ -71,7 +84,8 @@
       <h1>OWN THE<br><span>FRONTLINE.</span></h1>
       <p>Lock in. Take aim. Make every shot count.</p>
       <button id="startButton" class="start-button" type="button"><span>DEPLOY TO ARENA</span><b>↗</b></button>
-      <div class="start-footnote">WASD TO MOVE <span>·</span> MOUSE TO AIM <span>·</span> CLICK TO FIRE</div>
+      <div class="start-footnote desktop-start-footnote">WASD TO MOVE <span>·</span> MOUSE TO AIM <span>·</span> CLICK TO FIRE</div>
+      <div class="start-footnote touch-start-footnote">LEFT STICK TO MOVE <span>·</span> DRAG TO AIM <span>·</span> FIRE BUTTON</div>
     </div>
     <div id="respawnNotice" class="respawn-notice"></div>
     <div class="overlay-footer"><span>NEON FRONTLINE <span class="muted">v1.0</span></span><span>NO LOADOUT. NO MERCY.</span></div>

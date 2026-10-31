@@ -14,5 +14,6 @@ Open [http://localhost:3000](http://localhost:3000) in one or more browser tabs.
 - **R** — reload
 - **Shift** — sprint
 - **Escape** — release the mouse; click **Redeploy to Arena** to resume
+- **Touch devices** — left stick to move, drag the right side to aim, and use the fire, reload, and sprint buttons
 
 The server runs on port `3000` by default. Set the `PORT` environment variable to use another port.
