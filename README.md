@@ -12,9 +12,10 @@ Open [http://localhost:3000](http://localhost:3000) in one or more browser tabs.
 - **W / A / S / D** — move
 - **Mouse** — aim
 - **Left click** — fire
+- **1–5** — switch weapons; use the **< / >** arrows to cycle through the loadout
 - **R** — reload
 - **Shift** — sprint
 - **Escape** — release the mouse; click **Redeploy to Arena** to resume
-- **Touch devices** — left stick to move, drag the right side to aim, and use the fire, reload, and sprint buttons
+- **Touch devices** — left stick to move, drag the right side to aim, use the **< / >** arrows to change weapons, and tap the fire, reload, and sprint buttons
 
 The server runs on port `3000` by default. Set the `PORT` environment variable to use another port.

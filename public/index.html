@@ -56,13 +56,18 @@
       <div class="stat-block"><span class="hud-eyebrow">DEATHS</span><strong id="deathCount">0</strong></div>
     </div>
     <div class="weapon-panel">
-      <div class="weapon-name"><span class="weapon-mark">▰</span> VANGUARD <span class="weapon-class">/ AR-9</span></div>
-      <div class="ammo-row"><strong id="ammoValue">12</strong><span class="ammo-divider">/</span><span class="ammo-reserve">∞</span><span id="reloadLabel" class="reload-label">RELOADING</span></div>
-      <div class="weapon-hint">[ R ] RELOAD</div>
+      <div class="weapon-name"><span class="weapon-mark">▰</span> <span id="weaponName">VANGUARD</span> <span id="weaponClass" class="weapon-class">/ AR-9</span></div>
+      <div class="ammo-row"><strong id="ammoValue">30</strong><span id="ammoDivider" class="ammo-divider">/</span><span id="ammoReserve" class="ammo-reserve">∞</span><span id="reloadLabel" class="reload-label">RELOADING</span></div>
+      <div class="weapon-hint">[ R ] RELOAD  ·  [ 1–5 ] SWITCH</div>
+      <div class="weapon-selector" role="group" aria-label="Change weapon">
+        <button id="previousWeapon" type="button" aria-label="Previous weapon">&lt;</button>
+        <span id="weaponPosition" aria-live="polite">1 / 5</span>
+        <button id="nextWeapon" type="button" aria-label="Next weapon">&gt;</button>
+      </div>
     </div>
   </section>
 
-  <div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>·</span> <kbd>SHIFT</kbd> SPRINT <span>·</span> MOUSE AIM <span>·</span> CLICK FIRE</div>
+  <div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>·</span> <kbd>SHIFT</kbd> SPRINT <span>·</span> MOUSE AIM <span>·</span> CLICK FIRE <span>·</span> <kbd>1–5</kbd> WEAPONS</div>
 
   <section id="touchControls" class="touch-controls" aria-label="Touch controls">
     <div id="moveStick" class="move-stick" aria-label="Move">
@@ -73,6 +78,11 @@
       <button id="sprintButton" class="touch-action sprint-action" type="button" aria-label="Sprint">SPRINT</button>
       <button id="reloadButton" class="touch-action reload-action" type="button" aria-label="Reload">RELOAD</button>
       <button id="fireButton" class="touch-action fire-action" type="button" aria-label="Fire">FIRE</button>
+      <div class="weapon-selector mobile-weapon-selector" role="group" aria-label="Change weapon">
+        <button type="button" data-weapon-step="-1" aria-label="Previous weapon">&lt;</button>
+        <span data-weapon-position aria-live="polite">1 / 5</span>
+        <button type="button" data-weapon-step="1" aria-label="Next weapon">&gt;</button>
+      </div>
     </div>
     <div class="aim-hint">DRAG RIGHT SIDE TO AIM</div>
   </section>
